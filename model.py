@@ -42,7 +42,12 @@ def predict(model, loader, device):
       Each probability must be a finite number in [0, 1].
   """
   # TODO: Enable evaluation mode and disable gradient computation.
+  model.eval()
+  isic_ids = []
+  probabilities = []
+
+  with torch.no_grad():
+
+
   # TODO: Compute logits and convert them to probabilities.
   # TODO: Preserve the association between image IDs and predictions.
-
-  raise NotImplementedError("TODO: implement prediction")
