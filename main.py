@@ -7,6 +7,8 @@ from dataset import (
     split_metadata,
 )
 from model import SkinLesionClassifier
+import torch
+from torch import Dataloader
 
 def run_training(args):
     """Build the training pipeline and save the best checkpoint."""
@@ -18,6 +20,20 @@ def run_training(args):
 
     metadata = read_metadata(args.data_dir / "train_metadata.csv", training=True)
     train_df, val_df = split_metadata(metadata, seed=args.seed)
+
+    image_path = args.data_dir / "train-image.hdf5"
+    train_dataset = ISICDataset(
+        train_df,
+        image_path,
+        transform=build_transforms(image_size=args.image_size,training=True),
+        training=True,
+    )
+
+    train_loader = Dataloader(
+        train_dataset,
+        batch_size=args.batch_size,
+        shuffle=True,
+    )
 
 def run_prediction(args):
   """Load a checkpoint and export submission.csv."""
