@@ -79,27 +79,28 @@ def split_metadata(metadata, seed=42):
     return train_df, val_df
 
 
-def build_transforms(image_size=224, training=True):
+def build_transforms(image_size=224, training=True, use_autocontrast=False):
     """Return a transform mapping an RGB PIL image to a tensor [3, H, W]."""
     # TODO: Resize the image.
     # TODO: Apply augmentation only during training.
     # TODO: Convert to a tensor and normalize.
+    steps = [transforms.Resize((image_size, image_size))]
+
+    if use_autocontrast:
+        steps.append(transforms.RandomAutocontrast(p=1.0))
     if training:
-        return transforms.Compose([
-            transforms.Resize((image_size, image_size)),
+        steps.extend([
             transforms.RandomHorizontalFlip(),
             transforms.RandomVerticalFlip(),
             transforms.RandomRotation(90),
             transforms.ColorJitter(brightness=0.15, contrast=0.15),
-            transforms.ToTensor(),
-            transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])
         ])
-    else:
-        return transforms.Compose([
-            transforms.Resize((image_size, image_size)),
-            transforms.ToTensor(),
-            transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])
-        ])
+
+    steps.extend([
+        transforms.ToTensor(),
+        transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])
+    ])
+    return transforms.Compose(steps)
 
 
 class ISICDataset(Dataset):
