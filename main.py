@@ -50,6 +50,25 @@ def run_training(args):
     crit = nn.BCEWithLogitsLoss()
     optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr)
 
+    best_val_loss = 999999.0
+    args.checkpoint.parent.mkdir(parents=True, exist_ok=True)
+
+    for epoch in range(1, args.epochs+1):
+        model.train()
+        running_loss = 0.0
+        for batch in train_loader:
+            images = batch["image"].to(device)
+            targets = batch["target"].to(device)
+
+            optimizer.zero_grad()
+            logits = model(images)
+            loss = crit(logits, targets)
+            loss.backward()
+            optimizer.step()
+
+            running_loss += loss.item() * len(targets)
+        train_loss = running_loss/len(train_dataset)
+
 
 
 def run_prediction(args):
