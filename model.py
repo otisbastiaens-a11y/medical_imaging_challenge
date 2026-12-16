@@ -1,11 +1,17 @@
+import torch
 from torch import nn
-
+from torchvision import models
 
 class SkinLesionClassifier(nn.Module):
-    def __init__(self):
+    def __init__(self, pretrained=True):
         super().__init__()
 
         # TODO: Define a small CNN or adapt a torchvision backbone.
+        if pretrained:
+            self.backbone = models.efficientnet_b0(weights=models.EfficientNet_B0_Weights.DEFAULT)
+        else:
+            self.backbone = models.efficientnet_b0(weights=None)
+
         # TODO: Define a classification head with one output per image.
 
         raise NotImplementedError("TODO: define model layers")
