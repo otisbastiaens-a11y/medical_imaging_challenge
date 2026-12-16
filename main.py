@@ -81,13 +81,13 @@ def run_training(args):
     train_dataset = ISICDataset(
         train_df,
         image_path,
-        transform=build_transforms(image_size=args.image_size,training=True),
+        transform=build_transforms(image_size=args.image_size,training=True, use_autocontrast=args.autocontrast),
         training=True,
     )
     val_dataset = ISICDataset(
         val_df,
         image_path,
-        transform=build_transforms(image_size=args.image_size,training=False),
+        transform=build_transforms(image_size=args.image_size,training=False, use_autocontrast=args.autocontrast),
         training=True,
     )
     train_loader = DataLoader(
@@ -168,7 +168,7 @@ def run_prediction(args):
   test_dataset = ISICDataset(
       test_df,
       args.data_dir / "test-image.hdf5",
-      transform = build_transforms(image_size=args.image_size, training=False),
+      transform = build_transforms(image_size=args.image_size, training=False, use_autocontrast=args.autocontrast),
       training=False,
   )
   test_loader = DataLoader(
@@ -212,6 +212,7 @@ if __name__ == "__main__":
   parser.add_argument("--seed", type=int, default=42)
   parser.add_argument("--num-workers", type=int, default=0)
   parser.add_argument("--ratio", type=int, default=10)
+  parser.add_argument("--autocontrast", action="store_true")
 
   args = parser.parse_args()
 
