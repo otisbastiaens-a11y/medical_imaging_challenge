@@ -73,6 +73,9 @@ def split_metadata(metadata, seed=42):
     if (val_df["target"]==0).sum()==0 or (val_df["target"]==1).sum()==0:
         raise ValueError("Validation split must contain both 0 and 1")
 
+    if len(train_df) + len(val_df) != len(metadata):
+        raise ValueError("Every input row must belong to exactly one split")
+
     return train_df, val_df
 
 
