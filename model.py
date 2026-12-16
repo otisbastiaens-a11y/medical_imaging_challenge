@@ -13,8 +13,8 @@ class SkinLesionClassifier(nn.Module):
             self.backbone = models.efficientnet_b0(weights=None)
 
         # TODO: Define a classification head with one output per image.
-
-        raise NotImplementedError("TODO: define model layers")
+        in_features = self.backbone.classifier[1].in_features
+        self.backbone.classifier[1] = nn.Linear(in_features,1)
 
     def forward(self, images):
         """Return raw logits.
