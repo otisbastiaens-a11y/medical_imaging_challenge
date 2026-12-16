@@ -69,6 +69,19 @@ def run_training(args):
             running_loss += loss.item() * len(targets)
         train_loss = running_loss/len(train_dataset)
 
+        model.eval()
+        running_vloss = 0.0
+        with torch.no_grad():
+            for batch in val_loader:
+                images = batch["image"].to(device)
+                targets = batch["target"].to(device)
+                logits = model(images)
+                vloss = crit(logits, targets)
+                running_vloss += vloss.item() * len(targets)
+            val_loss = running_vloss / len(val_dataset)
+
+
+
 
 
 def run_prediction(args):
