@@ -122,6 +122,7 @@ class ISICDataset(Dataset):
         self.image_path = Path(image_path)
         self.transform = transform
         self.training = training
+        self._hdf5_file = None
 
 
     def __len__(self):
@@ -133,8 +134,9 @@ class ISICDataset(Dataset):
         isic_id = row["isic_id"]
 
         # TODO: Open the HDF5 file using h5py.File.
-        with h5py.File(self.image_path, "r") as hdf5_file:
-            image_bytes = hdf5_file[isic_id][()]
+        if self._hdf5_file is None:
+            self._hdf5_file = h5py.File(self.image_path, "r")
+        image_bytes = self._hdf5_file[isic_id][()]
 
         # TODO: Read the encoded image bytes using isic_id as the key.
         # Hint: Decode the bytes using io.BytesIO and PIL.Image.
