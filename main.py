@@ -79,6 +79,9 @@ def run_training(args):
                 vloss = crit(logits, targets)
                 running_vloss += vloss.item() * len(targets)
             val_loss = running_vloss / len(val_dataset)
+            print("Epoch", epoch, "of the", args.epochs, "; train_loss:", round(train_loss,4), "; val_loss:", round(val_loss, 4))
+
+            
 
 
 
