@@ -9,6 +9,7 @@ from dataset import (
 from model import SkinLesionClassifier
 import torch
 from torch.utils.data import DataLoader
+from torch import nn
 
 def run_training(args):
     """Build the training pipeline and save the best checkpoint."""
@@ -44,6 +45,10 @@ def run_training(args):
         batch_size=args.batch_size,
         shuffle=False,
     )
+
+    model = SkinLesionClassifier(pretrained=True).to(device)
+    crit = nn.BCEWithLogitsLoss()
+    optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr)
 
 
 
