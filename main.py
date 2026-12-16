@@ -112,6 +112,10 @@ def run_prediction(args):
       shuffle = False
   )
 
+  model = SkinLesionClassifier(pretrained=False).to(device)
+  earlier_weights = torch.load(args.checkpoint, map_location=device)
+  model.load_state_dict(earlier_weights)
+
 
 
 if __name__ == "__main__":
