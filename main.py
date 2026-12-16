@@ -11,6 +11,7 @@ import torch
 from torch.utils.data import DataLoader
 from torch import nn
 
+
 def run_training(args):
     """Build the training pipeline and save the best checkpoint."""
     torch.manual_seed(args.seed)
@@ -93,7 +94,23 @@ def run_training(args):
 
 def run_prediction(args):
   """Load a checkpoint and export submission.csv."""
-  # TODO:
+  if torch.cuda.is_available():
+      device = torch.device("cuda")
+  else:
+      device = torch.device("cpu")
+
+  test_df = read_metadata(args.data_dir / "test-metadata.csv", training=False)
+  test_dataset = ISICDataset(
+      test_df,
+      args.data_dir / "test-image.hdf5"
+      transform = build_transforms(image_size=args.image_size, training=False),
+      training=False,
+  )
+  test_loader = DataLoader(
+      test_dataset,
+      batch_size = args.batch_size,
+      shuffle = False
+  )
 
 
 
