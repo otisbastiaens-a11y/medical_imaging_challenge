@@ -8,7 +8,7 @@ from dataset import (
 )
 from model import SkinLesionClassifier
 import torch
-from torch import DataLoader
+from torch.utils.data import DataLoader
 
 def run_training(args):
     """Build the training pipeline and save the best checkpoint."""
@@ -31,7 +31,7 @@ def run_training(args):
     val_dataset = ISICDataset(
         val_df,
         image_path,
-        transform=build_transforms(image_size=args.image_size,training=True),
+        transform=build_transforms(image_size=args.image_size,training=False),
         training=True,
     )
     train_loader = DataLoader(
@@ -42,7 +42,7 @@ def run_training(args):
     val_loader = DataLoader(
         val_dataset,
         batch_size=args.batch_size,
-        shuffle=True,
+        shuffle=False,
     )
 
 
