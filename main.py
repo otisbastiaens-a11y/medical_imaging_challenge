@@ -15,7 +15,7 @@ import numpy as np
 import sklearn.metrics as sklean
 
 
-def p_auc_tpr(v_gt, v_pred, min_tpr=None, sample_weight=None):
+def p_auc_tpr(v_gt, v_pred, min_tpr=0.80, sample_weight=None):
     """Computes the area under the AUC above a minumum TPR.
 
     Args:
