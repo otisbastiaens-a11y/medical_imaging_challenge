@@ -10,7 +10,14 @@ from model import SkinLesionClassifier
 
 def run_training(args):
     """Build the training pipeline and save the best checkpoint."""
-    # TODO:
+    torch.manual_seed(args.seed)
+    if torch.cuda.is_availabe():
+        device = torch.device("cuda")
+    else:
+        device = torch.device("cpu")
+
+    metadata = read_metadata(args.data_dir / "train_metadata.csv", training=True)
+    train_df, val_df = split_metadata(metadata, seed=args.seed)
 
 def run_prediction(args):
   """Load a checkpoint and export submission.csv."""
