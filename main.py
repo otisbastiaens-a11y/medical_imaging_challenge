@@ -73,6 +73,9 @@ def run_training(args):
 
     metadata = read_metadata(args.data_dir / "train-metadata.csv", training=True)
     train_df, val_df = split_metadata(metadata, seed=args.seed)
+    if args.ratio > 0:
+        train_df = undersample_train(train_df, args, ratio=args.ratio)
+    print("Number of train samples:", len(train_df), "and number of val samples:", len(val_df))
 
     image_path = args.data_dir / "train-image.hdf5"
     train_dataset = ISICDataset(
@@ -206,6 +209,7 @@ if __name__ == "__main__":
   parser.add_argument("--lr", type=float, default=1e-3)
   parser.add_argument("--seed", type=int, default=42)
   parser.add_argument("--num-workers", type=int, default=0)
+  parser.add_argument("--ratio", type=int, default=10)
 
   args = parser.parse_args()
 
