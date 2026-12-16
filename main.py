@@ -81,7 +81,11 @@ def run_training(args):
             val_loss = running_vloss / len(val_dataset)
             print("Epoch", epoch, "of the", args.epochs, "; train_loss:", round(train_loss,4), "; val_loss:", round(val_loss, 4))
 
-            
+            if val_loss < best_val_loss:
+                old_best_val_loss = best_val_loss
+                best_val_loss = val_loss
+                torch.save(model.state_dict(), args.checkpoint)
+                print("best_vall_loss updated:", old_best_val_loss, " ----> ",best_val_loss)
 
 
 
