@@ -92,7 +92,7 @@ def run_training(args):
     crit = nn.BCEWithLogitsLoss()
     optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr)
 
-    best_val_loss = 999999.0
+    best_val_pauc = -1.0
     args.checkpoint.parent.mkdir(parents=True, exist_ok=True)
 
     for epoch in range(1, args.epochs+1):
@@ -113,6 +113,8 @@ def run_training(args):
 
         model.eval()
         running_vloss = 0.0
+        val_targets = []
+        val_probabilities = []
         with torch.no_grad():
             for batch in val_loader:
                 images = batch["image"].to(device)
@@ -120,14 +122,21 @@ def run_training(args):
                 logits = model(images)
                 vloss = crit(logits, targets)
                 running_vloss += vloss.item() * len(targets)
+                probabilities = torch.sigmoid(logits)
+                val_targets.extend(targets.cpu().numpy().tolist())
+                val_probabilities.extend(probabilities.cpu().numpy().tolist())
         val_loss = running_vloss / len(val_dataset)
-        print("Epoch", epoch, "of the", args.epochs, "; train_loss:", round(train_loss,4), "; val_loss:", round(val_loss, 4))
+        val_pauc = p_auc_tpr(val_targets, val_probabilities)
+        print("Epoch", epoch, "of the", args.epochs,
+              "; train_loss:", round(train_loss,4),
+              "; val_loss:", round(val_loss, 4),
+              "; val_pauc:", round(val_pauc,4))
 
-        if val_loss < best_val_loss:
-            old_best_val_loss = best_val_loss
-            best_val_loss = val_loss
+        if val_pauc > best_val_pauc:
+            old_best_val_pauc = best_val_pauc
+            best_val_pauc = val_pauc
             torch.save(model.state_dict(), args.checkpoint)
-            print("best_vall_loss updated:", old_best_val_loss, " ----> ",best_val_loss)
+            print("best_vall_pauc updated:", old_best_val_pauc, " ----> ",best_val_pauc)
 
 
 
