@@ -30,3 +30,6 @@ Keep all images from each patient in one split. Inspect class imbalance, use aug
 
 The competition evaluates partial ROC AUC above a true positive rate of 0.80. Refer to the [official metric implementation](https://github.com/ISIC-Research/Challenge-2024-Metrics). Ordinary ROC AUC is
 not the competition score.
+
+
+"Test, test"
