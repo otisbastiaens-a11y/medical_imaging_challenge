@@ -35,22 +35,25 @@ class SkinLesionClassifier(nn.Module):
 
 
 def predict(model, loader, device):
-  """Generate predictions.
+    """Generate predictions.
 
-  Returns:
-      A tuple (isic_ids, probabilities) containing aligned lists.
-      Each probability must be a finite number in [0, 1].
-  """
-  # TODO: Enable evaluation mode and disable gradient computation.
-  model.eval()
-  isic_ids = []
-  probabilities = []
+    Returns:
+          A tuple (isic_ids, probabilities) containing aligned lists.
+          Each probability must be a finite number in [0, 1].
+    """
+    # TODO: Enable evaluation mode and disable gradient computation.
+    model.eval()
+    isic_ids = []
+    probabilities = []
 
-  with torch.no_grad():
-      # TODO: Compute logits and convert them to probabilities.
-      for load in loader:
-          images = load["image"].to(device)
-          logits = model(images)
-          probs = torch.sigmoid(logits)
+    with torch.no_grad():
+        # TODO: Compute logits and convert them to probabilities.
+        for load in loader:
+            images = load["image"].to(device)
+            logits = model(images)
+            probs = torch.sigmoid(logits)
 
-          # TODO: Preserve the association between image IDs and predictions.
+            # TODO: Preserve the association between image IDs and predictions.
+            isic_ids.extend(load["isic_id"])
+            probabilities.extend(probs.cpu().tolist())
+    return isic_ids, probabilities
