@@ -8,17 +8,17 @@ from dataset import (
 )
 from model import SkinLesionClassifier
 import torch
-from torch import Dataloader
+from torch import DataLoader
 
 def run_training(args):
     """Build the training pipeline and save the best checkpoint."""
     torch.manual_seed(args.seed)
-    if torch.cuda.is_availabe():
+    if torch.cuda.is_available():
         device = torch.device("cuda")
     else:
         device = torch.device("cpu")
 
-    metadata = read_metadata(args.data_dir / "train_metadata.csv", training=True)
+    metadata = read_metadata(args.data_dir / "train-metadata.csv", training=True)
     train_df, val_df = split_metadata(metadata, seed=args.seed)
 
     image_path = args.data_dir / "train-image.hdf5"
@@ -28,12 +28,24 @@ def run_training(args):
         transform=build_transforms(image_size=args.image_size,training=True),
         training=True,
     )
-
-    train_loader = Dataloader(
+    val_dataset = ISICDataset(
+        val_df,
+        image_path,
+        transform=build_transforms(image_size=args.image_size,training=True),
+        training=True,
+    )
+    train_loader = DataLoader(
         train_dataset,
         batch_size=args.batch_size,
         shuffle=True,
     )
+    val_loader = DataLoader(
+        val_dataset,
+        batch_size=args.batch_size,
+        shuffle=True,
+    )
+
+
 
 def run_prediction(args):
   """Load a checkpoint and export submission.csv."""
