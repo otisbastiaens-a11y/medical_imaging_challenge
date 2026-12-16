@@ -102,7 +102,7 @@ def run_prediction(args):
   test_df = read_metadata(args.data_dir / "test-metadata.csv", training=False)
   test_dataset = ISICDataset(
       test_df,
-      args.data_dir / "test-image.hdf5"
+      args.data_dir / "test-image.hdf5",
       transform = build_transforms(image_size=args.image_size, training=False),
       training=False,
   )
