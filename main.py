@@ -53,6 +53,16 @@ def p_auc_tpr(v_gt, v_pred, min_tpr=0.80, sample_weight=None):
     partial_auc = sklean.auc(fpr, tpr)
     return (partial_auc)
 
+def undersample_train(train_df, args, ratio=10):
+    malignant_df = train_df[train_df["target"]==1]
+    benign_df = train_df[train_df["target"]==0]
+    n_benign = min(len(benign_df), len(malignant_df)*ratio)
+    benign_sampled = benign_df.sample(n=n_benign, random_state=args.seed)
+    sampled_df = pd.concat([malignant_df,benign_sampled], ignore_index=True)
+    sampled_df_shuffled = sampled_df.sample(frac=1.0, random_state=args.seed).reset_index(drop=True)
+    return sampled_df_shuffled
+
+
 def run_training(args):
     """Build the training pipeline and save the best checkpoint."""
     torch.manual_seed(args.seed)
