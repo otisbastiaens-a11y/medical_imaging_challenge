@@ -118,12 +118,13 @@ def run_prediction(args):
   earlier_weights = torch.load(args.checkpoint, map_location=device)
   model.load_state_dict(earlier_weights)
 
-  isic_ids, probabilitites = predict(model, test_loader, device)
+  isic_ids, probabilities = predict(model, test_loader, device)
 
   args.output_dir.mkdir(parents=True, exist_ok=True)
   submission_path = args.output_dir / "submission.csv"
-  submission = pd.Dataframe({"isic_id": isic_ids, "target": probabilitites})
+  submission = pd.DataFrame({"isic_id": isic_ids, "target": probabilities})
   submission.to_csv(submission_path, index=False)
+  print("Ready: saved; length", len(submission))
 
 
 
