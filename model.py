@@ -47,7 +47,10 @@ def predict(model, loader, device):
   probabilities = []
 
   with torch.no_grad():
+      # TODO: Compute logits and convert them to probabilities.
+      for load in loader:
+          images = load["image"].to(device)
+          logits = model(images)
+          probs = torch.sigmoid(logits)
 
-
-  # TODO: Compute logits and convert them to probabilities.
-  # TODO: Preserve the association between image IDs and predictions.
+          # TODO: Preserve the association between image IDs and predictions.
