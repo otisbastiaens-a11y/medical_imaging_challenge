@@ -27,11 +27,11 @@ class SkinLesionClassifier(nn.Module):
         """
         # TODO: Extract image features.
         # TODO: Apply the classification head.
-        # TODO: Return logits with the required shape.
-        #
-        # Do not apply sigmoid here when using BCEWithLogitsLoss.
+        logits = self.backbone(images)
 
-        raise NotImplementedError("TODO: implement the forward pass")
+        # TODO: Return logits with the required shape.
+        # Do not apply sigmoid here when using BCEWithLogitsLoss.
+        return logits.squeeze(1)
 
 
 def predict(model, loader, device):
