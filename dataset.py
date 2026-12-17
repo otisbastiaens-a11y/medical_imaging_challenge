@@ -79,7 +79,7 @@ def split_metadata(metadata, seed=42):
     return train_df, val_df
 
 
-def build_transforms(image_size=224, training=True, use_autocontrast=False):
+def build_transforms(image_size=224, training=True, use_autocontrast=False, aug=True):
     """Return a transform mapping an RGB PIL image to a tensor [3, H, W]."""
     # TODO: Resize the image.
     # TODO: Apply augmentation only during training.
@@ -88,7 +88,7 @@ def build_transforms(image_size=224, training=True, use_autocontrast=False):
 
     if use_autocontrast:
         steps.append(transforms.RandomAutocontrast(p=1.0))
-    if training:
+    if training and aug:
         steps.extend([
             transforms.RandomHorizontalFlip(),
             transforms.RandomVerticalFlip(),
