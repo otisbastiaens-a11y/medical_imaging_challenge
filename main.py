@@ -190,6 +190,45 @@ def run_prediction(args):
   print("Ready: saved; length", len(submission))
 
 def run_calibration(args):
+    if torch.cuda.is_available():
+        device = torch.device("cuda")
+    else:
+        device = torch.device("cpu")
+
+    metadata = read_metadata(args.data_dir / "train-metadata.csv", training=True)
+    _, val_df = split_metadata(metadata,seed=args.seed)
+
+    val_dataset = ISICDataset(
+        val_df,
+        args.data_dir / "train-image.hdf5",
+        transform=build_transforms(image_size=args.image_size, training=False, use_autocontrast=args.autocontrast),
+        training=True,
+    )
+    val_loader = DataLoader(
+        val_dataset,
+        batch_size=args.batch_size,
+        shuffle=False,
+        num_workers=args.num_workers
+    )
+
+    model = SkinLesionClassifier(pretrained=False).to(device)
+    earlier_weights = torch.load(args.checkpoint, map_location=device)
+    model.load_state_dict(earlier_weights)
+    model.eval()
+
+    targets_list = []
+    logits_list = []
+    with torch.no_grad():
+        for batch in val_loader:
+            images = batch["image"].to(device)
+            targets = batch["target"]
+            logits = model(images).cpu()
+            targets_list.append(targets)
+            logits_list.append(logits)
+    logits = torch.cat(logits_list)
+    targets=torch.cat(targets_list)
+    y_true = targets.numpy()
+
 
 
 if __name__ == "__main__":
