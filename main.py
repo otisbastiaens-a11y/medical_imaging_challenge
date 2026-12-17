@@ -237,7 +237,14 @@ def run_calibration(args):
     log_temp = torch.nn.Parameter(torch.zeros(1))
     optimizer = torch.optim.LBFGS([log_temp], lr=0.01, max_iter=200)
     crit = nn.BCEWithLogitsLoss()
-    
+
+    def eval_loss():
+        optimizer.zero_grad()
+        temp = torch.exp(log_temp)
+        loss = crit(logits/temp, targets)
+        loss.backward()
+        return loss
+    optimizer.step(eval_loss())
 
 
 
