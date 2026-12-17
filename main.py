@@ -195,7 +195,7 @@ def ece_score(y_true, y_prob, n_bins=10):
     y_prob = np.asarray(y_prob)
     bins = np.linspace(0.0, 1.0, n_bins+1)
     ece = 0.0
-    bin_accs, bin_forms = [], []
+    bin_accs, bin_confs = [], []
     for i in range(n_bins):
         lower_bound = bins[i]
         upper_bound = bins[i+1]
@@ -203,6 +203,16 @@ def ece_score(y_true, y_prob, n_bins=10):
             selection = (y_prob>=lower_bound) & (y_prob <=upper_bound)
         else:
             selection = (y_prob>=lower_bound) & (y_prob <upper_bound)
+
+        if np.any(selection):
+            acc = y_true[selection].mean()
+            bin_accs.append(acc)
+            conf = y_true[selection].mean()
+            bin_confs.append(conf)
+            ece += (filter.sum() / len(y_true))*abs(acc-conf)
+        else:
+            bin_accs.append(np.nan)
+            bin_confs.append(np.nan)
 
 def run_calibration(args):
     if torch.cuda.is_available():
