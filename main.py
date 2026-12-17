@@ -13,6 +13,7 @@ from torch import nn
 import pandas as pd
 import numpy as np
 import sklearn.metrics as sklean
+from sklearn.metrics import brier_score_loss
 
 
 def p_auc_tpr(v_gt, v_pred, min_tpr=0.80, sample_weight=None):
@@ -228,6 +229,15 @@ def run_calibration(args):
     logits = torch.cat(logits_list)
     targets=torch.cat(targets_list)
     y_true = targets.numpy()
+
+    probabilities_before = torch.sigmoid(logits).numpy()
+    pauc_before = p_auc_tpr(y_true,probabilities_before)
+    brier_before = brier_score_loss(y_true, probabilities_before)
+
+    log_temp = torch.nn.Parameter(torch.zeros(1))
+    optimizer = torch.optim.LBFGS([log_temp], lr=0.01, max_iter=200)
+    crit = nn.BCEWithLogitsLoss()
+    
 
 
 
