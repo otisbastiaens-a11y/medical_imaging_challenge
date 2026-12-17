@@ -190,6 +190,20 @@ def run_prediction(args):
   submission.to_csv(submission_path, index=False)
   print("Ready: saved; length", len(submission))
 
+def ece_score(y_true, y_prob, n_bins=10):
+    y_true = np.asarray(y_true)
+    y_prob = np.asarray(y_prob)
+    bins = np.linspace(0.0, 1.0, n_bins+1)
+    ece = 0.0
+    bin_accs, bin_forms = [], []
+    for i in range(n_bins):
+        lower_bound = bins[i]
+        upper_bound = bins[i+1]
+        if i == n_bins-1:
+            selection = (y_prob>=lower_bound) & (y_prob <=upper_bound)
+        else:
+            selection = (y_prob>=lower_bound) & (y_prob <upper_bound)
+
 def run_calibration(args):
     if torch.cuda.is_available():
         device = torch.device("cuda")
