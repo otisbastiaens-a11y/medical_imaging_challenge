@@ -189,6 +189,7 @@ def run_prediction(args):
   submission.to_csv(submission_path, index=False)
   print("Ready: saved; length", len(submission))
 
+def run_calibration(args):
 
 
 if __name__ == "__main__":
@@ -196,7 +197,7 @@ if __name__ == "__main__":
   parser = argparse.ArgumentParser(description="ISIC 2024 student lab")
 
   parser.add_argument(
-      "--mode", choices=("train", "predict"), default="train"
+      "--mode", choices=("train", "predict","calibrate"), default="train"
   )
   parser.add_argument("--data-dir", type=Path, default=Path("data"))
   parser.add_argument(
@@ -215,9 +216,12 @@ if __name__ == "__main__":
   parser.add_argument("--autocontrast", action="store_true")
   parser.add_argument("--aug", action="store_true")
 
+
   args = parser.parse_args()
 
   if args.mode == "train":
       run_training(args)
-  else:
+  elif args.mode == "predict":
       run_prediction(args)
+  else:
+      run_calibration(args)
