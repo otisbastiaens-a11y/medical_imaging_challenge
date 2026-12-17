@@ -244,10 +244,10 @@ def run_calibration(args):
         loss = crit(logits/temp, targets)
         loss.backward()
         return loss
-    optimizer.step(eval_loss())
+    optimizer.step(eval_loss)
     best_temperature= torch.exp(log_temp).item()
 
-    probabilities_after = torch.sigmoid(logits/best_temperature).numpy
+    probabilities_after = torch.sigmoid(logits/best_temperature).numpy()
     pauc_after = p_auc_tpr(y_true, probabilities_after)
     brier_after = brier_score_loss(y_true, probabilities_after)
 
