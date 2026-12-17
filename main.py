@@ -207,9 +207,9 @@ def ece_score(y_true, y_prob, n_bins=10):
         if np.any(selection):
             acc = y_true[selection].mean()
             bin_accs.append(acc)
-            conf = y_true[selection].mean()
+            conf = y_prob[selection].mean()
             bin_confs.append(conf)
-            ece += (filter.sum() / len(y_true))*abs(acc-conf)
+            ece += (selection.sum() / len(y_true))*abs(acc-conf)
         else:
             bin_accs.append(np.nan)
             bin_confs.append(np.nan)
@@ -280,8 +280,8 @@ def run_calibration(args):
     ece_after = ece_score(y_true,probabilities_after)
 
     print("Optimal temperature: ", best_temperature)
-    print("Before - pAUC:", pauc_before, "; brier:", brier_before, "; ece:")
-    print("After - pAUC:", pauc_after, "; brier:", brier_after, "; ece:")
+    print("Before - pAUC:", pauc_before, "; brier:", brier_before, "; ece:", ece_before)
+    print("After - pAUC:", pauc_after, "; brier:", brier_after, "; ece:", ece_after)
 
 
 
