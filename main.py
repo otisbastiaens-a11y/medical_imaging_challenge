@@ -81,7 +81,7 @@ def run_training(args):
     train_dataset = ISICDataset(
         train_df,
         image_path,
-        transform=build_transforms(image_size=args.image_size,training=True, use_autocontrast=args.autocontrast),
+        transform=build_transforms(image_size=args.image_size,training=True, use_autocontrast=args.autocontrast, aug=not args.aug),
         training=True,
     )
     val_dataset = ISICDataset(
@@ -213,6 +213,7 @@ if __name__ == "__main__":
   parser.add_argument("--num-workers", type=int, default=0)
   parser.add_argument("--ratio", type=int, default=10)
   parser.add_argument("--autocontrast", action="store_true")
+  parser.add_argument("--aug", action="store_true")
 
   args = parser.parse_args()
 
