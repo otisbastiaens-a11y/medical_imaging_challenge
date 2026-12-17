@@ -214,6 +214,8 @@ def ece_score(y_true, y_prob, n_bins=10):
             bin_accs.append(np.nan)
             bin_confs.append(np.nan)
 
+    return ece
+
 def run_calibration(args):
     if torch.cuda.is_available():
         device = torch.device("cuda")
@@ -257,6 +259,7 @@ def run_calibration(args):
     probabilities_before = torch.sigmoid(logits).numpy()
     pauc_before = p_auc_tpr(y_true,probabilities_before)
     brier_before = brier_score_loss(y_true, probabilities_before)
+    ece_before = ece_score(y_true,y_prob=probabilities_before)
 
     log_temp = torch.nn.Parameter(torch.zeros(1))
     optimizer = torch.optim.LBFGS([log_temp], lr=0.01, max_iter=200)
@@ -274,10 +277,11 @@ def run_calibration(args):
     probabilities_after = torch.sigmoid(logits/best_temperature).numpy()
     pauc_after = p_auc_tpr(y_true, probabilities_after)
     brier_after = brier_score_loss(y_true, probabilities_after)
+    ece_after = ece_score(y_true,probabilities_after)
 
     print("Optimal temperature: ", best_temperature)
-    print("Before - pAUC:", pauc_before, "; brier: ", brier_before)
-    print("After - pAUC:", pauc_after, "; brier: ", brier_after)
+    print("Before - pAUC:", pauc_before, "; brier:", brier_before, "; ece:")
+    print("After - pAUC:", pauc_after, "; brier:", brier_after, "; ece:")
 
 
 
